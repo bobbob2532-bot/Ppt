@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สร้าง QR Code จาก Input</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, "Noto Sans Thai", sans-serif;
+    background: linear-gradient(160deg, #1029d8, #163be8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 24px;
+    padding: 24px 20px 30px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,.25);
+  }
+  h1 { margin: 0 0 8px; font-size: 25px; }
+  .sub { color: #666; margin-bottom: 20px; }
+  input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 18px;
+    outline: none;
+  }
+  input:focus { border-color: #2340e8; }
+  button {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #2440e8;
+    color: white;
+  }
+  button.secondary { background: #eee; color: #222; }
+  #qrcode {
+    margin: 25px auto 12px;
+    width: 256px;
+    min-height: 256px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #value {
+    font-size: 17px;
+    font-weight: bold;
+    word-break: break-all;
+    margin-top: 8px;
+  }
+  .hint { color:#777; font-size:13px; margin-top:15px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>สร้าง QR Code</h1>
+  <div class="sub">กรอกรหัส แล้ว QR จะเปลี่ยนทันที</div>
+
+  <input id="codeInput" type="text" value="BP10989592559"
+         placeholder="กรอกรหัส เช่น BP10989592559"
+         autocomplete="off">
+
+  <button onclick="makeQR()">สร้าง / เปลี่ยน QR</button>
+
+  <div id="qrcode"></div>
+  <div id="value"></div>
+
+  <button class="secondary" onclick="downloadQR()">ดาวน์โหลด QR</button>
+
+  <div class="hint">สามารถเปลี่ยนรหัสแล้วสร้าง QR ใหม่ได้เรื่อย ๆ</div>
+</div>
+
+<script>
+let qr;
+
+function makeQR() {
+  const value = document.getElementById("codeInput").value.trim();
+  if (!value) {
+    alert("กรุณากรอกรหัสก่อน");
+    return;
+  }
+
+  const box = document.getElementById("qrcode");
+  box.innerHTML = "";
+
+  qr = new QRCode(box, {
+    text: value,
+    width: 256,
+    height: 256,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  document.getElementById("value").textContent = value;
+}
+
+function downloadQR() {
+  const img = document.querySelector("#qrcode img");
+  const canvas = document.querySelector("#qrcode canvas");
+
+  if (img) {
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = "qrcode.png";
+    a.click();
+  } else if (canvas) {
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "qrcode.png";
+    a.click();
+  }
+}
+
+document.getElementById("codeInput").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") makeQR();
+});
+
+makeQR();
+</script>
+</body>
+</html>
